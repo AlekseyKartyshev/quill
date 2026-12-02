@@ -1,23 +1,54 @@
 {
   "name": "quill",
-  "private": true,
+  "productName": "Quill",
   "version": "0.1.0",
+  "description": "Локальное приложение для написания книг",
+  "author": "Quill contributors",
+  "license": "UNLICENSED",
+  "private": true,
   "type": "module",
+  "main": ".vite/build/index.cjs",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "tauri": "tauri"
+    "start": "electron-forge start",
+    "dev": "electron-forge start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test:editor": "vitest run",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "check": "npm run typecheck && npm test && npm run test:editor"
   },
   "dependencies": {
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-opener": "^2"
+    "@fontsource-variable/montserrat": "^5.3.0",
+    "@tiptap/core": "^3.11.0",
+    "@tiptap/extension-code-block": "^3.35.1",
+    "@tiptap/markdown": "^3.11.0",
+    "@tiptap/react": "^3.11.0",
+    "@tiptap/starter-kit": "^3.11.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zustand": "^5.0.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^6.0.2",
-    "vite": "^8.0.16",
-    "@tauri-apps/cli": "^2"
+    "@electron-forge/cli": "8.0.1",
+    "@electron-forge/maker-zip": "8.0.1",
+    "@electron-forge/plugin-vite": "8.0.1",
+    "@electron-forge/shared-types": "8.0.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.5.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "config": {
+    "forge": "./forge.config.ts"
   }
 }

@@ -1,0 +1,17 @@
+{
+  "sidebarWidth": 281,
+  "autosave": true,
+  "editor": {
+    "paragraphSpacing": 10,
+    "lineHeight": 1.5,
+    "letterSpacing": 0,
+    "indentSize": 24,
+    "firstLineIndent": true,
+    "showFileTitle": true,
+    "titleSize": 38,
+    "titleBold": false,
+    "titleItalic": false,
+    "titleAlignment": "center",
+    "typewriterMode": true
+  }
+}
