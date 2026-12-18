@@ -5,6 +5,7 @@ import { bookDirty, dirty, useWorkspace } from '../../stores/workspace';
 export function Tabs() {
   const state = useWorkspace();
   const { tabs, active, busy, closeTab, bookVisible } = state;
+  if (!tabs.length && !bookVisible) return null;
   return <div className="tabs" role="tablist" aria-label="Открытые документы">
     {bookVisible && <div className="tab active"><button role="tab" aria-selected="true"><NotebookPen size={14} /><span>О книге</span>{bookDirty(state) && <span className="dirty-dot" aria-label="Данные книги не сохранены" />}</button>
       <button className="tab-close" aria-label="Закрыть сведения о книге" onClick={() => useWorkspace.setState({ bookVisible: false })}><X size={13} /></button></div>}
@@ -16,6 +17,5 @@ export function Tabs() {
       </button>
       <button className="tab-close" aria-label={`Закрыть ${tab.path}`} disabled={busy} onClick={() => void closeTab(tab.path)}><X size={13} /></button>
     </div>)}
-    {!tabs.length && !bookVisible && <div className="tab-placeholder">Ваше пространство для письма</div>}
   </div>;
 }

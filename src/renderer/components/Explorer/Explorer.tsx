@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
 import { EntryMenu } from './EntryMenu';
-import { ChevronDown, ChevronRight, FilePlus2, FileText, FolderOpen, FolderPlus, MoreHorizontal, RefreshCw, LayoutTemplate } from 'lucide-react';
+import { ChevronDown, ChevronRight, FilePlus2, FileText, Folder, FolderOpen, FolderPlus, MoreHorizontal, RefreshCw, LayoutTemplate } from 'lucide-react';
 import type { TemplateId } from '../../../shared/templates';
 import type { FileNode } from '../../../shared/types';
 import { message, useWorkspace } from '../../stores/workspace';
@@ -125,11 +125,11 @@ export function Explorer({ onAction }: Props) {
         onDragOver={event => dragOver(event, directory ? node.path : parentPath(node.path))}
         onDrop={event => drop(event, directory ? node.path : parentPath(node.path))}
         onContextMenu={event => { event.preventDefault(); cancelHover(); setMenuByHover(false); useWorkspace.setState({ selected: node.path }); menuAnchor.current = event.currentTarget.querySelector<HTMLElement>('.tree-more') ?? event.currentTarget; setMenu(node.path); }}>
-        {renaming?.path === node.path ? <div className="tree-item tree-item-renaming" style={{ paddingLeft: 14 + depth * 16 }}>
+        {renaming?.path === node.path ? <div className="tree-item tree-item-renaming" style={{ paddingLeft: 8 + depth * 16 }}>
           <span className="tree-symbol">{directory ? expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} /> : <FileText size={14} className="file-icon" />}</span>
           <RenameInput node={renaming} close={stopRename} move={move} />
         </div> : <>
-        <button className="tree-item" disabled={busy} style={{ paddingLeft: 14 + depth * 16 }} title={node.path}
+        <button className="tree-item" disabled={busy} style={{ paddingLeft: 8 + depth * 16 }} title={node.path}
           aria-expanded={directory ? expanded : undefined}
           onClick={() => {
             useWorkspace.setState({ selected: node.path });
@@ -171,20 +171,19 @@ export function Explorer({ onAction }: Props) {
       if (node) { event.preventDefault(); startRename(node); }
     }}
     onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropTarget(null); }}>
-    <div className="panel-heading"><span>ПРОВОДНИК</span><span className="panel-tools">
-      <button className="icon-button" title="Новая глава" aria-label="Новая глава" disabled={!project || busy} onClick={() => onAction('file')}><FilePlus2 size={15} /></button>
-      <button className="icon-button" title="Новая папка" aria-label="Новая папка" disabled={!project || busy} onClick={() => onAction('folder')}><FolderPlus size={15} /></button>
+    <div className="panel-heading"><span>Проводник</span><span className="panel-tools">
+      <button className="icon-button" title="Новая глава" aria-label="Новая глава" disabled={!project || busy} onClick={() => onAction('file')}><FilePlus2 size={16} strokeWidth={1.5} /></button>
+      <button className="icon-button" title="Новая папка" aria-label="Новая папка" disabled={!project || busy} onClick={() => onAction('folder')}><FolderPlus size={16} strokeWidth={1.5} /></button>
       <button className="icon-button" title="Шаблоны" aria-label="Шаблоны" aria-haspopup="menu" aria-expanded={menu === ':templates'} disabled={!project || busy}
-        onClick={event => { cancelHover(); setMenuByHover(false); menuAnchor.current = event.currentTarget; setMenu(menu === ':templates' ? null : ':templates'); }}><LayoutTemplate size={15} /></button>
-      <button className="icon-button" title="Обновить дерево" aria-label="Обновить дерево" disabled={!project || busy} onClick={() => void refresh()}><RefreshCw size={14} /></button>
+        onClick={event => { cancelHover(); setMenuByHover(false); menuAnchor.current = event.currentTarget; setMenu(menu === ':templates' ? null : ':templates'); }}><LayoutTemplate size={16} strokeWidth={1.5} /></button>
+      <button className="icon-button" title="Обновить дерево" aria-label="Обновить дерево" disabled={!project || busy} onClick={() => void refresh()}><RefreshCw size={16} strokeWidth={1.5} /></button>
     </span></div>
     {menu === ':templates' && menuAnchor.current && <EntryMenu variant="templates" node={{ name: 'Шаблоны', path: '', kind: 'directory' }} anchor={menuAnchor.current} busy={busy} close={closeMenu}
       onAction={action => onAction(action)} />}
     {project ? <>
       <button className={`project-root ${dropTarget === '' ? 'drop-target' : ''}`} onDragOver={event => dragOver(event, '')} onDrop={event => drop(event, '')}
-        onClick={() => { useWorkspace.setState({ selected: '' }); setMenu(null); }} title={project.root}><span>{project.name}</span><span className="local-dot" /></button>
-      <div className={`file-tree ${dropTarget === '' ? 'drop-root' : ''}`} onDragOver={event => dragOver(event, '')} onDrop={event => drop(event, '')}>{render(project.tree)}{!project.tree.length && <p className="tree-empty">Папка пока пуста.<br />Создайте первую главу.</p>}</div>
-      <div className="explorer-footer"><span className="local-dot" /> Локальная папка <span>Markdown</span></div>
-    </> : <div className="explorer-empty"><FolderOpen size={25} strokeWidth={1.3} /><p>Откройте папку книги,<br />чтобы увидеть главы.</p></div>}
+        onClick={() => { useWorkspace.setState({ selected: '' }); setMenu(null); }} title={project.root}><Folder size={16} strokeWidth={1.5} /><span>{project.name}</span></button>
+      <div className={`file-tree ${dropTarget === '' ? 'drop-root' : ''}`} onDragOver={event => dragOver(event, '')} onDrop={event => drop(event, '')}>{render(project.tree)}{!project.tree.length && <p className="tree-empty">Папка пока пуста</p>}</div>
+    </> : <div className="explorer-empty"><FolderOpen size={20} strokeWidth={1.5} /><p>Книга не открыта</p></div>}
   </section>;
 }

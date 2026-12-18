@@ -129,6 +129,8 @@ export const DocumentImage = Node.create<{ loadImage?: LoadImage; receiveImage?:
         dom.dataset.empty = String(!src);
         const aspectRatio = fit !== 'width' && width && height ? `${width} / ${height}` : null;
         dom.toggleAttribute('data-frame', Boolean(aspectRatio));
+        if (!src && aspectRatio) status.dataset.size = `${width} × ${height} px`;
+        else status.removeAttribute('data-size');
         button.style.setProperty('--image-width', width ? `${width}px` : '');
         button.style.setProperty('--image-height', height ? `${height}px` : '');
         button.style.setProperty('--image-aspect-ratio', aspectRatio ?? '');

@@ -1,6 +1,6 @@
 import * as fs from 'node:fs/promises';
 import type { ProjectFiles } from './filesystem.ts';
-import { defaultTemplate, isTemplateId, templateNames, type TemplateId } from '../shared/templates.ts';
+import { defaultTemplate, isTemplateId, templateNames, upgradeDefaultCharacterTemplate, type TemplateId } from '../shared/templates.ts';
 import { upgradeLegacyFields } from '../shared/fieldSyntax.ts';
 
 export const templatePath = (id: TemplateId) => `.quill/templates/${templateNames[id]}.md`;
@@ -21,7 +21,8 @@ export class Templates {
     if (!isTemplateId(id)) throw new Error('Неизвестный шаблон.');
     await this.ensure();
     const data = await this.files.read(templatePath(id), true);
-    return { ...data, content: upgradeLegacyFields(data.content) };
+    const content = upgradeLegacyFields(data.content);
+    return { ...data, content: id === 'character' ? upgradeDefaultCharacterTemplate(content) : content };
   }
   async write(id: unknown, content: unknown, revision: unknown) {
     if (!isTemplateId(id)) throw new Error('Неизвестный шаблон.');

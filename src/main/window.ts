@@ -15,12 +15,12 @@ export function createWindow(settings: Settings, projects: Projects): BrowserWin
   const window = new BrowserWindow({
     width: saved.width, height: saved.height, minWidth: 800, minHeight: 550,
     ...(visible ? { x: saved.x, y: saved.y } : {}),
-    title: 'Quill', backgroundColor: '#181a1b', show: true,
+    title: 'Quill', backgroundColor: '#242220', show: true,
     icon: path.join(app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), 'assets'), 'quill.png'),
     titleBarStyle: 'hidden',
     // Leave the last pixel of the 40px header visible below native controls
     // so its bottom border continues across the entire window.
-    titleBarOverlay: { color: '#191b1c', symbolColor: '#b0b4b2', height: 39 },
+    titleBarOverlay: { color: '#1b1917', symbolColor: '#bfb6ad', height: 39 },
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

@@ -22,11 +22,13 @@ afterEach(() => { for (const editor of editors.splice(0)) editor.destroy(); });
 it('позволяет менять и полностью очищать ответ, сохраняя оболочку поля', () => {
   const editor = create();
   const field = fields(editor)[0];
-  editor.view.dispatch(editor.state.tr.insertText('Новый ответ\nВторая строка', field.pos + 1, field.pos + field.size - 1));
-  expect(fields(editor)[0].text).toBe('Новый ответ\nВторая строка');
+  editor.view.dispatch(editor.state.tr.insertText('Новый ответ\nВторая строка\n', field.pos + 1, field.pos + field.size - 1));
+  expect(fields(editor)[0].text).toBe('Новый ответ\nВторая строка\n');
+  expect(editor.view.dom.querySelector('.answer-field-card')?.hasAttribute('data-empty')).toBe(false);
   const updated = fields(editor)[0];
   editor.view.dispatch(editor.state.tr.delete(updated.pos + 1, updated.pos + updated.size - 1));
   expect(fields(editor)).toHaveLength(2); expect(fields(editor)[0].text).toBe('');
+  expect(editor.view.dom.querySelector('.answer-field-card')?.hasAttribute('data-empty')).toBe(true);
   editor.view.dispatch(editor.state.tr.insertText('Другое имя', fields(editor)[0].pos + 1));
   expect(fields(editor)[0].text).toBe('Другое имя');
 });

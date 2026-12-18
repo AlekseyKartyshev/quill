@@ -16,17 +16,17 @@ export function BookPanel() {
     <label className="book-field"><span>{label}</span><input value={details[key]} maxLength={300} disabled={busy}
       placeholder={placeholder} onChange={event => updateBook({ [key]: event.target.value })} /></label>;
   return <section className="book-panel" aria-label="Сведения о книге">
-    <header className="book-panel-header"><div><h1>О книге</h1><p>Обложка и сведения о вашей истории</p></div>
+    <header className="book-panel-header"><h1>О книге</h1>
       <div className="book-save"><span role="status">{bookSaving ? <><LoaderCircle className="spinning" size={14} />Сохраняем…</> : bookSaveError ? 'Не удалось сохранить' : changed ? 'Есть изменения' : <><Check size={14} />Сохранено</>}</span>
         <button className="secondary-button" disabled={busy || bookSaving || !changed} onClick={() => void saveBook()}><Save size={14} />Сохранить</button></div>
     </header>
     <div className="book-content">
       <aside className="book-cover-column" aria-label="Обложка книги">
         <div className="book-cover">{project.coverDataUrl ? <img src={project.coverDataUrl} alt={`Обложка книги «${project.name}»`} />
-          : <div className="book-cover-placeholder"><BookImage size={36} strokeWidth={1} /><span>Обложка книги</span><small>Добавьте изображение</small></div>}</div>
+          : <div className="book-cover-placeholder"><BookImage size={24} strokeWidth={1.5} /><span>Обложка книги</span></div>}</div>
         <button className="secondary-button book-cover-button" disabled={busy} onClick={() => void changeCover('choose')}><ImagePlus size={15} />{project.coverDataUrl ? 'Заменить обложку' : 'Добавить обложку'}</button>
         {details.cover && <button className="book-cover-remove" disabled={busy} onClick={() => void changeCover('remove')}><Trash2 size={13} />Убрать обложку</button>}
-        <p>PNG, JPEG или WebP · до 10 МБ<br />Обложка хранится вместе с книгой.</p>
+        <p>PNG, JPEG или WebP · до 10 МБ</p>
       </aside>
       <div className="book-fields">
         <section className="book-section" aria-labelledby="book-main-heading"><h2 id="book-main-heading">Основное</h2>

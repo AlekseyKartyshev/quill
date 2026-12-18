@@ -72,9 +72,9 @@ it('mounts the desktop workspace and welcome screen after bootstrap', async () =
   expect(window.quill.rendererReady).toHaveBeenCalledOnce();
 });
 
-it('показывает колонки после открытия анкеты и сохраняет исходник при смене режима', async () => {
+it('показывает колонки, сохраняет исходник при смене режима и удаляет выбранное фото с клавиатуры', async () => {
   const path = 'Мира.md';
-  const content = ':::: columns\n::: column\n\nТекст\n\n:::\n\n::: column width=180px\n\n![Мира](./mira.jpg)\n\n:::\n::::\n';
+  const content = ':::: columns\n::: column\n\nТекст\n\n:::\n\n::: column width=180px\n\n![Мира](./mira.jpg)\n\n:::\n::::\n\n![Олег](./oleg.jpg)\n';
   const preferences = { sidebarWidth: 264, autosave: false, editor: defaultEditorPreferences };
   const project: Project = {
     root: '/Книга', name: 'Книга', tree: [{ name: path, path, kind: 'file' }],
@@ -97,6 +97,23 @@ it('показывает колонки после открытия анкеты
   expect(container.querySelector('textarea')?.value).toBe(content);
   await act(async () => visual.click());
   expect(useWorkspace.getState().tabs[0].content).toBe(content);
+
+  for (const [key, file] of [['Delete', './mira.jpg'], ['Backspace', './oleg.jpg']]) {
+    await act(async () => container.querySelector<HTMLButtonElement>('.document-image-button')!.click());
+    expect(container.querySelector('.image-settings-more')).toBeNull();
+    expect(container.querySelector('.image-settings select option[value="stretch"]')).not.toBeNull();
+    expect(container.querySelectorAll('.image-settings input[type="number"]')).toHaveLength(2);
+    const number = container.querySelector<HTMLInputElement>('.image-settings input[type="number"]')!;
+    const remove = (target: EventTarget) => target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    await act(async () => { remove(number); });
+    expect(useWorkspace.getState().tabs[0].content).toContain(file);
+    await act(async () => { remove(container.querySelector('.image-file-button')!); });
+    expect(useWorkspace.getState().tabs[0].content).not.toContain(file);
+  }
+  expect(container.querySelector('.document-image')).toBeNull();
+  expect(container.querySelector('.image-settings')).toBeNull();
+  expect(container.querySelectorAll('.manuscript-column')).toHaveLength(2);
+  expect(useWorkspace.getState().tabs[0].content).toContain('Текст');
 });
 
 it('настройки меняют оформление открытой главы без изменения Markdown', async () => {

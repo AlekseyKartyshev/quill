@@ -43,6 +43,7 @@ describe('Markdown → TipTap → Markdown', () => {
         expect(element.querySelectorAll('.manuscript-column pre.answer-field')).toHaveLength(3);
         expect(element.querySelector('[data-column-width="180"] .document-image-status')?.textContent)
           .toBe('Портрет героя · перетащите файл или нажмите');
+        expect(element.querySelector('.document-image-status')?.getAttribute('data-size')).toBe('180 × 240 px');
         expect(element.querySelector('[data-column-width="180"] [data-fit="cover"][data-frame]')).not.toBeNull();
         expect(editor.view.dom.querySelectorAll(':scope > .answer-field-card')).toHaveLength(7);
       }
@@ -114,6 +115,25 @@ describe('Markdown → TipTap → Markdown', () => {
     ':::: columns\n```text\nМежду колонками\n```\n::: column\nТекст\n:::\n::::',
   ])('сохраняет незавершённую разметку колонок в режиме Markdown', content => {
     expect(sourceReason(content)).toContain('Проверьте разметку колонок');
+  });
+  it('открывает старый блок с stretch=true без галочки и сохраняет портрет', () => {
+    const element = document.createElement('div');
+    const dossier = defaultTemplate('character').replace(':::: columns', ':::: columns stretch=true');
+    const editor = new Editor({ element, extensions: editorExtensions(), content: dossier, contentType: 'markdown' });
+    try {
+      expect(element.querySelector('input[type="checkbox"]')).toBeNull();
+      expect(element.querySelector('.manuscript-columns > [data-image-only] [data-frame]')).not.toBeNull();
+      const source = editor.getMarkdown();
+      expect(source).toContain(':::: columns stretch=true\n');
+      expect(source).toContain('{image fit=cover width=180 height=240}');
+      expect(sourceReason(source)).toBeNull();
+
+      const before = editor.getJSON();
+      replaceEditorMarkdown(editor, source);
+      expect(editor.getJSON()).toEqual(before);
+      const pasted = new Editor({ extensions: editorExtensions(), content: editor.getHTML() });
+      try { expect(pasted.getJSON()).toEqual(editor.getJSON()); } finally { pasted.destroy(); }
+    } finally { editor.destroy(); }
   });
   it('сохраняет оформление поля изображения, включая пустое поле и соседний текст', () => {
     const markdown = 'До ![Мира](<images/мой файл.jpg> "Портрет"){image fit=cover width=180 height=240 align=center} после.\n\n![](){image fit=width align=right}';

@@ -34,10 +34,10 @@ export function ImageSettings({ editor, image, disabled, importing, receiveImage
         event.currentTarget.value = '';
         if (file) receiveImage(editor, file, { pos: image.pos, replace: true });
       }} />
-    <label>Масштабирование
+    <label>Изображение в кадре
       <select value={image.layout.fit} disabled={disabled} onChange={event => update('fit', event.currentTarget.value)}>
-        <option value="contain">Сохранить пропорции</option>
         <option value="cover">Заполнить кадр</option>
+        <option value="contain">Показать целиком</option>
         <option value="width">Подогнать по ширине</option>
         <option value="stretch">Растянуть</option>
       </select>

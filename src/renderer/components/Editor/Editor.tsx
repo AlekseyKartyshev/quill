@@ -117,7 +117,16 @@ function VisualEditor({ tab, visible }: { tab: Tab; visible: boolean }) {
     { icon: ImagePlus, title: 'Поле для изображения', active: Boolean(state?.image),
       run: () => { if (editor) insertImage(editor, editor.state.selection.to, {}, true); } },
   ];
-  return <div className="visual-editor" hidden={!visible} style={{
+  return <div className="visual-editor" hidden={!visible} onKeyDown={event => {
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'Delete' && event.key !== 'Backspace') return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select')) return;
+    // Image controls can hold browser focus while the editor still has a node selection.
+    if (!busy && editor?.isEditable && selectedImage(editor)) {
+      event.preventDefault();
+      editor.chain().deleteSelection().focus().run();
+    }
+  }} style={{
     '--editor-paragraph-spacing': `${preferences.paragraphSpacing}px`,
     '--editor-line-height': preferences.lineHeight,
     '--editor-letter-spacing': `${preferences.letterSpacing}px`,
@@ -156,10 +165,10 @@ export function Editor({ tab, active }: { tab: Tab; active: boolean }) {
   };
   return <section className="editor-shell" hidden={!active} aria-label={tab.path}>
     <div className="editor-heading">
-      <div className="breadcrumbs"><span>{useWorkspace.getState().project?.name}</span>{tab.path.split('/').map((part, index) => <span key={index}><ChevronRight size={12} /><span>{part}</span></span>)}</div>
+      <div className="breadcrumbs" title={tab.path}>{tab.path.split('/').map((part, index) => <span key={index}>{index > 0 && <ChevronRight size={14} />}<span>{part}</span></span>)}</div>
       <div className="editor-mode" aria-label="Режим редактора">
-        <button className={mode === 'visual' ? 'selected' : ''} disabled={Boolean(reason) || busy} title={reason ?? 'Визуальный редактор'} onClick={() => setMode('visual')}>Текст</button>
-        <button className={mode === 'source' ? 'selected' : ''} disabled={busy} onClick={() => setMode('source')}><Code2 size={13} /> Markdown</button>
+        <button className={mode === 'visual' ? 'selected' : ''} aria-pressed={mode === 'visual'} disabled={Boolean(reason) || busy} title={reason ?? 'Визуальный редактор'} onClick={() => setMode('visual')}>Текст</button>
+        <button className={mode === 'source' ? 'selected' : ''} aria-pressed={mode === 'source'} disabled={busy} onClick={() => setMode('source')}><Code2 size={14} /> Markdown</button>
       </div>
     </div>
     {visualMounted && <VisualEditor tab={tab} visible={mode === 'visual' && active} />}

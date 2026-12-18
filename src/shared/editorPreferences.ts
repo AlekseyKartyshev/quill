@@ -10,7 +10,7 @@ export const defaultEditorPreferences: EditorPreferences = {
   titleSize: 38,
   titleBold: false,
   titleItalic: false,
-  titleAlignment: 'center',
+  titleAlignment: 'left',
   typewriterMode: false,
 };
 

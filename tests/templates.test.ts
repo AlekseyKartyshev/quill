@@ -20,8 +20,14 @@ test('шаблоны содержат десять вопросов, редак�
     assert.equal(data.content.match(/^```field/gm)?.length, 10);
   }
   const original = await templates.read('character');
+  const withoutFrame = original.content.replace('{image fit=cover width=180 height=240}', '');
+  const old = await templates.write('character', withoutFrame, original.revision);
+  assert.equal((await templates.read('character')).content, defaultTemplate('character'));
+  const customised = withoutFrame.replace('width=180px', 'width=220px');
+  const custom = await templates.write('character', customised, old.revision);
+  assert.equal((await templates.read('character')).content, customised);
   const edited = original.content + '\n```field label="Ещё один вопрос" locked=false\n\n```\n';
-  await templates.write('character', edited, original.revision);
+  await templates.write('character', edited, custom.revision);
   assert.equal((await new Templates(files).read('character')).content, edited);
   await assert.rejects(templates.write('character', 'Старый текст', original.revision), /изменён вне Quill/);
   const first = await templates.create('', 'character');

@@ -46,6 +46,8 @@ const questions: Record<TemplateId, string[]> = {
 };
 
 const answerField = (question: string) => `\`\`\`${fieldInfo(question)}\n\n\`\`\``;
+const portrait = '![Портрет героя]()';
+const portraitFrame = `${portrait}{image fit=cover width=180 height=240}`;
 
 export function defaultTemplate(id: TemplateId): string {
   const fields = questions[id].map(answerField).join('\n\n');
@@ -60,7 +62,7 @@ export function defaultTemplate(id: TemplateId): string {
     '',
     '::: column width=180px',
     '',
-    '![Портрет героя](){image fit=cover width=180 height=240}',
+    portraitFrame,
     '',
     ':::',
     '::::',
@@ -68,4 +70,11 @@ export function defaultTemplate(id: TemplateId): string {
     fields,
     '',
   ].join('\n');
+}
+
+export function upgradeDefaultCharacterTemplate(content: string): string {
+  const previous = defaultTemplate('character').replace(portraitFrame, portrait);
+  return content.replaceAll('\r\n', '\n').trimEnd() === previous.trimEnd()
+    ? content.replace(portrait, portraitFrame)
+    : content;
 }

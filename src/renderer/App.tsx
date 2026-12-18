@@ -69,15 +69,15 @@ function Workspace() {
   }, [dialog, entryAction]);
   useWorkspaceLifecycle(command);
   return <div className="app">
-    <header className="topbar"><div className="topbar-brand" aria-label="Quill"><Logo size={21} /></div>
+    <header className="topbar"><div className="topbar-brand"><Logo size={20} /><span>Quill</span></div>
       <AppMenu onCommand={command} />
-      <div className="topbar-location">{state.project?.name ?? 'Новая история'}</div>
+      <div className="topbar-location">{state.project?.name}</div>
       <div className="topbar-actions"><button className="icon-button" title="Создать книгу" aria-label="Создать книгу" disabled={state.busy} onClick={() => command('new-project')}><Plus size={16} /></button><button className="icon-button" title="Открыть папку (Ctrl+O)" aria-label="Открыть папку" disabled={state.busy} onClick={() => command('open-project')}><FolderOpen size={16} /></button><button className="icon-button" title="Сохранить всё (Ctrl+Shift+S)" aria-label="Сохранить всё" disabled={state.busy || (!state.tabs.length && !state.project)} onClick={() => command('save-all')}><Save size={15} /></button></div>
     </header>
     {state.error && <div className="error-banner" role="alert"><AlertCircle size={16} /><span>{state.error}</span><button className="icon-button" aria-label="Закрыть уведомление" onClick={() => useWorkspace.setState({ error: null })}><X size={16} /></button></div>}
     <div className="workspace"><Sidebar onAction={entryAction} /><main className="main-area"><Tabs />
       {state.bookVisible && state.project && <BookPanel />}
-      {!state.ready ? <div className="loading-screen">Открываем ваше пространство…</div> : state.tabs.length ? state.tabs.map(tab => <Editor key={tab.path} tab={tab} active={!state.bookVisible && state.active === tab.path} />) : !state.bookVisible && <Welcome onNewFile={() => entryAction('file')} />}
+      {!state.ready ? <div className="loading-screen">Открываем книгу…</div> : state.tabs.length ? state.tabs.map(tab => <Editor key={tab.path} tab={tab} active={!state.bookVisible && state.active === tab.path} />) : !state.bookVisible && <Welcome onNewFile={() => entryAction('file')} />}
     </main></div><StatusBar />
     {dialog && <EntryDialog data={dialog} close={() => setDialog(null)} />}
   </div>;

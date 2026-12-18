@@ -38,25 +38,18 @@ export function fieldNodeView({ node: initialNode, editor, getPos }: NodeViewRen
   const header = document.createElement('div'); header.className = 'answer-field-header'; header.contentEditable = 'false';
   const label = document.createElement('input'); label.className = 'field-label-input'; label.type = 'text'; label.maxLength = 500;
   label.placeholder = 'Подпись поля'; label.setAttribute('aria-label', 'Подпись поля');
-  const labelNotch = document.createElement('div'); labelNotch.className = 'field-label-notch'; labelNotch.append(label);
+  const labelWrap = document.createElement('div'); labelWrap.className = 'field-label-wrap'; labelWrap.append(label);
   const actions = document.createElement('div'); actions.className = 'field-actions';
-  const button = (text: string, title: string, outline?: string) => {
+  const button = (title: string, icon?: SVGSVGElement) => {
     const result = document.createElement('button'); result.type = 'button'; result.className = 'field-action';
-    if (outline) {
-      const caption = document.createElement('span');
-      caption.className = 'field-action-caption';
-      caption.textContent = text;
-      const icon = fieldIcon(outline);
-      icon.classList.add('field-action-icon');
-      result.append(icon, caption);
-    }
+    if (icon) result.append(icon);
     result.title = title; result.setAttribute('aria-label', title); actions.append(result); return result;
   };
-  const lock = button('', 'Защитить поле'); lock.classList.add('field-lock');
-  const unwrap = button('Удалить блок', 'Удалить блок, оставив текст', 'M4 6h16M4 10h16M4 14h10M4 18h10');
-  const remove = button('Удалить всё', 'Удалить блок вместе с текстом', 'M3 6h18m-2 0-1 14H6L5 6m4 0V3h6v3m-5 4v6m4-6v6');
+  const lock = button('Защитить поле'); lock.classList.add('field-lock');
+  const unwrap = button('Удалить блок, оставив текст', fieldIcon('M4 6h16M4 10h16M4 14h10M4 18h10'));
+  const remove = button('Удалить блок вместе с текстом', fieldIcon('M3 6h18m-2 0-1 14H6L5 6m4 0V3h6v3m-5 4v6m4-6v6'));
   remove.classList.add('field-delete');
-  header.append(labelNotch, actions); dom.append(header, pre);
+  header.append(labelWrap, actions); dom.append(header, pre);
   pre.className = 'answer-field'; pre.dataset.placeholder = 'Введите ответ…'; code.className = 'language-field';
   const position = () => { const value = getPos(); return typeof value === 'number' ? value : null; };
   label.addEventListener('input', () => { const pos = position(); if (pos !== null) editFieldLabel(editor, pos, label.value); });
@@ -77,6 +70,7 @@ export function fieldNodeView({ node: initialNode, editor, getPos }: NodeViewRen
     pre.contentEditable = code.contentEditable = String(!locked && editor.isEditable);
     pre.setAttribute('aria-label', node.attrs.label || 'Поле для текста'); pre.setAttribute('aria-readonly', String(locked));
     dom.dataset.fieldLabel = node.attrs.label || ''; dom.dataset.fieldLocked = String(locked);
+    dom.toggleAttribute('data-empty', node.content.size === 0);
     dom.classList.toggle('is-locked', locked);
     lock.replaceChildren(lockIcon(locked));
     lock.title = locked ? 'Разблокировать поле' : 'Защитить поле'; lock.setAttribute('aria-label', lock.title); lock.setAttribute('aria-pressed', String(locked));
