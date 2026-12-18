@@ -72,6 +72,33 @@ it('mounts the desktop workspace and welcome screen after bootstrap', async () =
   expect(window.quill.rendererReady).toHaveBeenCalledOnce();
 });
 
+it('показывает колонки после открытия анкеты и сохраняет исходник при смене режима', async () => {
+  const path = 'Мира.md';
+  const content = ':::: columns\n::: column\n\nТекст\n\n:::\n\n::: column width=180px\n\n![Мира](./mira.jpg)\n\n:::\n::::\n';
+  const preferences = { sidebarWidth: 264, autosave: false, editor: defaultEditorPreferences };
+  const project: Project = {
+    root: '/Книга', name: 'Книга', tree: [{ name: path, path, kind: 'file' }],
+    preferences, book: defaultBookDetails, coverDataUrl: null,
+  };
+  window.quill = {
+    bootstrap: vi.fn().mockResolvedValue({ ok: true, value: { project, preferences } }),
+    read: vi.fn().mockResolvedValue({ ok: true, value: { path, content, revision: 'r1' } }),
+    readImage: vi.fn().mockResolvedValue({ ok: false, error: 'Файл не найден' }),
+    setDirty: vi.fn(), rendererReady: vi.fn(), onCommand: vi.fn().mockReturnValue(() => {}),
+  } as unknown as QuillAPI;
+  useWorkspace.setState({ project: null, tabs: [], active: null, selected: '', sidebarVisible: true, bookVisible: false, busy: false, error: null });
+  await act(async () => root.render(<App />));
+  await act(async () => container.querySelector<HTMLButtonElement>('.tree-item[title="Мира.md"]')!.click());
+  expect(container.querySelectorAll('.manuscript-column')).toHaveLength(2);
+  expect(window.quill.readImage).toHaveBeenCalledWith(project.root, path, './mira.jpg');
+  expect(container.querySelector('.document-image-status')?.textContent).toContain('Изображение недоступно');
+  const [visual, source] = container.querySelectorAll<HTMLButtonElement>('.editor-mode button');
+  await act(async () => source.click());
+  expect(container.querySelector('textarea')?.value).toBe(content);
+  await act(async () => visual.click());
+  expect(useWorkspace.getState().tabs[0].content).toBe(content);
+});
+
 it('настройки меняют оформление открытой главы без изменения Markdown', async () => {
   const content = 'Первый абзац.\n\nВторой абзац.';
   window.quill = {

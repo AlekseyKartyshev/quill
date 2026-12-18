@@ -3,12 +3,15 @@ export const templateNames = { character: 'Герой', location: 'Локаци�
 export type TemplateId = keyof typeof templateNames;
 export const isTemplateId = (value: unknown): value is TemplateId => typeof value === 'string' && Object.hasOwn(templateNames, value);
 
+const characterOverview = [
+  'Как зовут героя и сколько ему лет?',
+  'Какую роль он играет в истории?',
+  'Чего он хочет больше всего?',
+];
+
 const questions: Record<TemplateId, string[]> = {
   character: [
-    'Как зовут героя и сколько ему лет?',
     'Как он выглядит и что выделяет его среди других?',
-    'Какую роль он играет в истории?',
-    'Чего он хочет больше всего?',
     'Что мешает ему достичь цели?',
     'Чего он боится и что старается скрыть?',
     'Какие события прошлого сформировали его?',
@@ -42,6 +45,27 @@ const questions: Record<TemplateId, string[]> = {
   ],
 };
 
+const answerField = (question: string) => `\`\`\`${fieldInfo(question)}\n\n\`\`\``;
+
 export function defaultTemplate(id: TemplateId): string {
-  return questions[id].map(question => `\`\`\`${fieldInfo(question)}\n\n\`\`\``).join('\n\n') + '\n';
+  const fields = questions[id].map(answerField).join('\n\n');
+  if (id !== 'character') return fields + '\n';
+  return [
+    ':::: columns',
+    '::: column',
+    '',
+    characterOverview.map(answerField).join('\n\n'),
+    '',
+    ':::',
+    '',
+    '::: column width=180px',
+    '',
+    '![Портрет героя](){image fit=cover width=180 height=240}',
+    '',
+    ':::',
+    '::::',
+    '',
+    fields,
+    '',
+  ].join('\n');
 }

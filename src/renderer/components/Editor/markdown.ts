@@ -1,9 +1,13 @@
 import StarterKit from '@tiptap/starter-kit';
 import { Markdown } from '@tiptap/markdown';
 import CodeBlock from '@tiptap/extension-code-block';
+import Paragraph from '@tiptap/extension-paragraph';
 import { ProtectedFields } from './protectedFields';
 import { fieldInfo, parseFieldInfo } from '../../../shared/fieldSyntax';
 import { fieldNodeView } from './fieldNodeView';
+import { Column, Columns, hasIncompleteColumns, markdownLines } from './columns';
+import { DocumentImage } from './documentImage';
+import type { ReceiveImage } from './imageEditing';
 import type { Attributes } from '@tiptap/core';
 
 const FieldCodeBlock = CodeBlock.extend({
@@ -48,36 +52,45 @@ const FieldCodeBlock = CodeBlock.extend({
   },
 });
 
-export const editorExtensions = () => [
+const ImageParagraph = Paragraph.extend({
+  parseMarkdown(token, helpers) {
+    // StarterKit unwraps standalone images for block image extensions.
+    // Quill images can sit inside any text paragraph, even when they are its only child.
+    if (token.tokens?.length === 1 && token.tokens[0].type === 'image') {
+      return helpers.createNode('paragraph', undefined, helpers.parseInline(token.tokens));
+    }
+    return this.parent?.(token, helpers) ?? [];
+  },
+});
+
+export const editorExtensions = (loadImage?: (source: string) => Promise<string | null>, receiveImage?: ReceiveImage) => [
   StarterKit.configure({
     underline: false,
     codeBlock: false,
+    paragraph: false,
     // A synthesized trailing paragraph changes Markdown on every parse/serialize cycle.
     trailingNode: false,
     link: { openOnClick: false, autolink: false },
   }),
+  ImageParagraph,
   FieldCodeBlock,
+  Columns,
+  Column,
+  DocumentImage.configure({ loadImage, receiveImage }),
   ProtectedFields,
   Markdown,
 ];
 
-function outsideCodeFences(content: string): string {
-  let fence: { char: string; length: number } | null = null;
-  return content.split('\n').map(line => {
-    const match = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
-    if (!fence && match) { fence = { char: match[1][0], length: match[1].length }; return ''; }
-    if (fence) {
-      if (match && match[1][0] === fence.char && match[1].length >= fence.length && !match[2].trim()) fence = null;
-      return '';
-    }
-    return line;
-  }).join('\n');
-}
-
 export function sourceReason(content: string): string | null {
   if (content.length > 200_000) return 'Большой документ открыт в режиме Markdown для быстрого ввода.';
+  const normalized = content.replace(/\r\n?/g, '\n');
+  if (/:::/.test(normalized) && hasIncompleteColumns(normalized)) {
+    return 'Проверьте разметку колонок. Закройте каждую колонку строкой :::, а весь блок — строкой ::::.';
+  }
+  const prose = Array.from(markdownLines(normalized), line => line.code ? '' : line.text).join('\n');
+  const withoutImageDestinations = prose.replace(/(!\[(?:\\.|[^\]\\\n])*\]\()<[^<>\n]*>(?=[ \t)])/g, '$1');
   // These constructs are not represented by the MVP schema. Keep the original source editable.
-  if (/!\[[^\]]*\]\(|<\/?[a-z][^>]*>|^\s*\|.*\||^\s*[-*+]\s+\[[ xX]\]|^\s*\[\^[^\]]+\]|^---\s*\n[\s\S]*?\n---|\$\$|^\s*\[[^\]]+\]:/im.test(outsideCodeFences(content))) {
+  if (/<\/?[a-z][^>]*>|^\s*\|.*\||^\s*[-*+]\s+\[[ xX]\]|^\s*\[\^[^\]]+\]|^---\s*\n[\s\S]*?\n---|\$\$|^\s*\[[^\]]+\]:/im.test(withoutImageDestinations)) {
     return 'В документе есть расширенный Markdown. Режим исходного текста сохраняет его разметку.';
   }
   return null;

@@ -74,6 +74,14 @@ export function registerIPC(window: BrowserWindow, projects: Projects, settings:
   });
   handle('quill:tree', () => projects.require().tree());
   handle('quill:read', (relative: string) => projects.require().read(relative));
+  handle('quill:read-image', (root: unknown, documentPath: unknown, source: unknown) => {
+    projects.checkRoot(root);
+    return projects.require().readImage(documentPath, source);
+  });
+  handle('quill:import-image', (root: unknown, bytes: unknown) => {
+    projects.checkRoot(root);
+    return projects.require().importImage(bytes);
+  });
   handle('quill:write', (relative: string, content: unknown, revision: unknown) => projects.require().write(relative, content, revision));
   handle('quill:create', (parent: string, name: string, kind: string) => projects.require().create(parent, name, kind));
   handle('quill:create-new', (parent: string, kind: unknown, template: unknown) => {

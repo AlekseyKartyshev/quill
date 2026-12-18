@@ -53,6 +53,8 @@ export interface QuillAPI {
   closeProject(): Promise<Result<void>>;
   tree(): Promise<Result<FileNode[]>>;
   read(path: string): Promise<Result<DocumentData>>;
+  readImage(root: string, documentPath: string, source: string): Promise<Result<string>>;
+  importImage(root: string, bytes: ArrayBuffer): Promise<Result<string>>;
   write(path: string, content: string, revision: string): Promise<Result<DocumentData>>;
   create(parent: string, name: string, kind: FileNode['kind']): Promise<Result<FileNode>>;
   createNew(parent: string, kind: FileNode['kind'], template?: TemplateId): Promise<Result<FileNode>>;

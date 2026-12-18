@@ -57,6 +57,25 @@ test('обнаружение внешнего изменения без пере
   assert.equal((await files.read(original.path)).content, 'Внешнее изменение');
 });
 
+test('загружает портрет относительно анкеты и только внутри книги', async context => {
+  const { root, directory, files } = await fixture(context);
+  const document = await files.create('', 'Анкеты', 'directory');
+  const profile = await files.create(document.path, 'Мира.md', 'file');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+foAAAAASUVORK5CYII=', 'base64');
+  await fs.writeFile(path.join(root, 'Мира Северная.png'), png);
+  await fs.writeFile(path.join(directory, 'outside.png'), png);
+  await fs.writeFile(path.join(root, 'not-an-image.png'), 'Текст');
+  assert.equal(await files.readImage(profile.path, '../Мира%20Северная.png'), `data:image/png;base64,${png.toString('base64')}`);
+  const imported = await files.importImage(Uint8Array.from(png).buffer);
+  assert.match(imported, /^\/images\/quill-[a-f0-9-]+\.png$/);
+  assert.equal(await files.readImage(profile.path, imported), `data:image/png;base64,${png.toString('base64')}`);
+  assert.equal(await files.readImage((await files.create('', 'Мира.md', 'file')).path, imported), await files.readImage(profile.path, imported));
+  await assert.rejects(files.importImage(new TextEncoder().encode('Текст').buffer), /PNG, JPEG, GIF или WebP/);
+  for (const source of ['../../outside.png', '..%2F..%2Foutside.png', 'https://example.com/image.png', '../not-an-image.png']) {
+    await assert.rejects(files.readImage(profile.path, source));
+  }
+});
+
 test('дерево показывает только Markdown, сортирует папки и номера глав', async context => {
   const { root, files } = await fixture(context);
   await files.create('', 'Заметки', 'directory');

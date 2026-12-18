@@ -2,10 +2,19 @@ import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import type { DocumentData, FileNode } from '../shared/types.ts';
+import { MAX_IMAGE_BYTES } from '../shared/imageSettings.ts';
 
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 const revision = (content: string) => createHash('sha256').update(content).digest('hex');
 export const isMarkdown = (name: string) => /\.(md|markdown)$/i.test(name);
+
+function imageMime(bytes: Buffer): string | undefined {
+  const header = bytes.subarray(0, 12).toString('latin1');
+  if (header.startsWith('\x89PNG\r\n\x1a\n')) return 'image/png';
+  if (header.startsWith('\xff\xd8\xff')) return 'image/jpeg';
+  if (/^GIF8[79]a/.test(header)) return 'image/gif';
+  if (/^RIFF[\s\S]{4}WEBP/.test(header)) return 'image/webp';
+}
 
 export async function atomicWrite(file: string, content: string | Uint8Array): Promise<void> {
   const temporary = path.join(path.dirname(file), `.quill-${randomUUID()}.tmp`);
@@ -92,6 +101,41 @@ export class ProjectFiles {
     // Preserve BOM and reject invalid UTF-8 rather than silently replacing characters.
     const content = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
     return { path: relative, content, revision: revision(content) };
+  }
+
+  async readImage(documentPath: unknown, source: unknown): Promise<string> {
+    if (typeof documentPath !== 'string' || !isMarkdown(documentPath) || typeof source !== 'string') {
+      throw new Error('Недопустимый путь к изображению.');
+    }
+    const imagePath = decodeURIComponent(source);
+    if (imagePath.startsWith('//') || /[\\:\x00-\x1f]/.test(imagePath) || !/\.(png|jpe?g|gif|webp)$/i.test(imagePath)) {
+      throw new Error('Укажите путь к PNG, JPEG, GIF или WebP в папке книги.');
+    }
+    await this.resolve(documentPath, false, false, true);
+    const relative = imagePath.startsWith('/') ? imagePath.slice(1) : path.posix.join(path.posix.dirname(documentPath), imagePath);
+    const absolute = await this.resolve(relative);
+    const stat = await fs.stat(absolute);
+    if (!stat.isFile() || stat.size > MAX_IMAGE_BYTES) throw new Error('Выберите изображение размером до 10 МБ.');
+    const bytes = await fs.readFile(absolute);
+    const mime = imageMime(bytes);
+    if (!mime || bytes.length > MAX_IMAGE_BYTES) throw new Error('Не удалось прочитать изображение.');
+    return `data:${mime};base64,${bytes.toString('base64')}`;
+  }
+
+  async importImage(input: unknown): Promise<string> {
+    if (!(input instanceof ArrayBuffer) || !input.byteLength || input.byteLength > MAX_IMAGE_BYTES) {
+      throw new Error('Выберите изображение размером до 10 МБ.');
+    }
+    const bytes = Buffer.from(input);
+    const mime = imageMime(bytes);
+    if (!mime) throw new Error('Выберите файл PNG, JPEG, GIF или WebP.');
+    const directory = await this.resolve('images', false, true);
+    try { await fs.mkdir(directory); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
+    const relative = `images/quill-${randomUUID()}.${mime.slice('image/'.length)}`;
+    await atomicWrite(await this.resolve(relative, false, true), bytes);
+    // A book-root link works from any document folder, including its templates.
+    return `/${relative}`;
   }
 
   async write(relative: string, content: unknown, expectedRevision: unknown, allowConfig = false): Promise<DocumentData> {
